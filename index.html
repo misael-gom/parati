@@ -1,0 +1,698 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    min-height:100vh;
+    overflow:hidden;
+
+    background:
+    linear-gradient(
+        to bottom,
+        #021024 0%,
+        #052659 40%,
+        #1b3b6f 70%,
+        #4a6fa5 100%
+    );
+}
+
+#estrellas{
+    position:fixed;
+    inset:0;
+    z-index:-2;
+}
+
+.estrella{
+    position:absolute;
+    width:2px;
+    height:2px;
+    border-radius:50%;
+    background:white;
+
+    animation:
+    brillar 3s infinite alternate;
+}
+
+@keyframes brillar{
+
+    from{
+        opacity:.2;
+        transform:scale(1);
+    }
+
+    to{
+        opacity:1;
+        transform:scale(2);
+        box-shadow:0 0 10px white;
+    }
+}
+
+#tulipanes{
+    position:fixed;
+    inset:0;
+    z-index:-1;
+}
+
+.pantalla{
+    width:100%;
+    min-height:100vh;
+
+    display:flex;
+    justify-content:center;
+    align-items:center;
+}
+
+.oculto{
+    display:none;
+}
+
+.card{
+
+    width:90%;
+    max-width:600px;
+
+    padding:30px;
+
+    text-align:center;
+
+    border-radius:25px;
+
+    backdrop-filter:blur(10px);
+
+    background:
+    rgba(255,255,255,.15);
+
+    border:
+    1px solid rgba(255,255,255,.25);
+
+    color:white;
+
+    box-shadow:
+    0 0 30px rgba(255,255,255,.15);
+}
+
+.card h1{
+    margin-bottom:20px;
+}
+
+.texto{
+    font-size:20px;
+    margin-bottom:20px;
+}
+
+input{
+
+    width:100%;
+
+    padding:14px;
+
+    margin:10px 0;
+
+    border:none;
+
+    border-radius:12px;
+
+    outline:none;
+}
+
+button{
+
+    border:none;
+
+    cursor:pointer;
+
+    padding:12px 25px;
+
+    border-radius:12px;
+
+    margin:10px;
+
+    font-size:18px;
+
+    transition:.3s;
+}
+
+.ingresar{
+
+    background:#ff69b4;
+
+    color:white;
+}
+
+.ingresar:hover{
+
+    transform:scale(1.05);
+}
+
+.si{
+
+    background:#28a745;
+
+    color:white;
+}
+
+.no{
+
+    background:#dc3545;
+
+    color:white;
+}
+
+.card-final{
+    position:relative;
+    min-height:300px;
+}
+
+#btnSi{
+    position:absolute;
+}
+
+#mensajeFinal{
+
+    margin-top:120px;
+
+    font-size:22px;
+
+    color:#fff4b3;
+
+    font-weight:bold;
+}
+</style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌷 Una Pregunta Especial 🌷</title>
+
+
+</head>
+
+<body>
+
+<div id="estrellas"></div>
+<canvas id="tulipanes"></canvas>
+
+<!-- Pantalla Inicio -->
+<div class="pantalla" id="inicio">
+
+    <div class="card">
+
+        <h1>🌷 Bienvenida 🌷</h1>
+
+        <input
+            type="text"
+            id="nombre"
+            placeholder="Ingresa tu nombre 💕">
+
+        <input
+            type="number"
+            id="edad"
+            placeholder="Ingresa tu edad 🎂">
+
+        <button
+            class="ingresar"
+            onclick="ingresar()">
+            Ingresar 💖
+        </button>
+
+    </div>
+
+</div>
+
+<!-- Pregunta 1 -->
+
+<div class="pantalla oculto" id="pregunta1">
+
+    <div class="card">
+
+        <h1 id="saludo"></h1>
+
+        <p class="texto">
+
+            💌 Tenemos una pregunta para ti...
+
+            <br><br>
+
+            ¿Aceptas contestar la siguiente pregunta?
+
+        </p>
+
+        <button
+            class="ingresar"
+            onclick="continuar()">
+
+            Sí 💕
+
+        </button>
+
+        <button
+            class="no">
+
+            No 🙈
+
+        </button>
+
+    </div>
+
+</div>
+
+<!-- Pregunta 2 -->
+
+<div class="pantalla oculto" id="pregunta2">
+
+    <div class="card card-final">
+
+        <h1 id="tituloPregunta"></h1>
+
+        <div class="contenedor-botones">
+
+            <button
+                id="btnSi"
+                class="si">
+
+                Sí 💍
+
+            </button>
+
+            <button
+                id="btnNo"
+                class="no"
+                onclick="rechazar()">
+
+                No 😅
+
+            </button>
+
+        </div>
+
+        <div id="mensajeFinal"></div>
+
+    </div>
+
+</div>
+
+<script >
+    // ======================
+// DATOS DEL USUARIO
+// ======================
+
+let nombreUsuario = "";
+
+// ======================
+// ESTRELLAS
+// ======================
+
+const estrellas = document.getElementById("estrellas");
+
+for(let i = 0; i < 250; i++){
+
+    const estrella = document.createElement("div");
+
+    estrella.classList.add("estrella");
+
+    estrella.style.left =
+    Math.random() * 100 + "%";
+
+    estrella.style.top =
+    Math.random() * 100 + "%";
+
+    estrella.style.animationDelay =
+    Math.random() * 5 + "s";
+
+    estrella.style.opacity =
+    Math.random();
+
+    estrellas.appendChild(estrella);
+}
+
+// ======================
+// INGRESAR
+// ======================
+
+function ingresar(){
+
+    const nombre =
+    document.getElementById("nombre").value;
+
+    const edad =
+    document.getElementById("edad").value;
+
+    if(nombre === "" || edad === ""){
+
+        alert("Completa todos los campos 💕");
+        return;
+    }
+
+    nombreUsuario = nombre;
+
+    document
+    .getElementById("inicio")
+    .classList.add("oculto");
+
+    document
+    .getElementById("pregunta1")
+    .classList.remove("oculto");
+
+    document
+    .getElementById("saludo")
+    .innerHTML =
+    `Hola ${nombreUsuario} 💖`;
+}
+
+// ======================
+// SIGUIENTE PREGUNTA
+// ======================
+
+function continuar(){
+
+    document
+    .getElementById("pregunta1")
+    .classList.add("oculto");
+
+    document
+    .getElementById("pregunta2")
+    .classList.remove("oculto");
+
+    document
+    .getElementById("tituloPregunta")
+    .innerHTML =
+    `${nombreUsuario}, ¿aceptas ser mi novia? 🌷💕`;
+
+    const btnSi =
+    document.getElementById("btnSi");
+
+    btnSi.style.left = "100px";
+    btnSi.style.top = "120px";
+}
+
+// ======================
+// BOTÓN QUE HUYE
+// ======================
+
+const btnSi =
+document.getElementById("btnSi");
+
+document.addEventListener("mousemove",(e)=>{
+
+    if(
+        document
+        .getElementById("pregunta2")
+        .classList.contains("oculto")
+    ){
+        return;
+    }
+
+    const rect =
+    btnSi.getBoundingClientRect();
+
+    const centroX =
+    rect.left + rect.width / 2;
+
+    const centroY =
+    rect.top + rect.height / 2;
+
+    const distancia = Math.sqrt(
+
+        Math.pow(e.clientX - centroX,2) +
+
+        Math.pow(e.clientY - centroY,2)
+    );
+
+    if(distancia < 130){
+
+        const ancho =
+        window.innerWidth - 150;
+
+        const alto =
+        window.innerHeight - 100;
+
+        btnSi.style.left =
+        Math.random() * ancho + "px";
+
+        btnSi.style.top =
+        Math.random() * alto + "px";
+    }
+});
+
+// ======================
+// RECHAZAR
+// ======================
+
+function rechazar(){
+
+    document
+    .getElementById("mensajeFinal")
+    .innerHTML =
+
+    `💛 Está bien si no quieres, solo seamos amigos entonces ${nombreUsuario}. 🌷😊`;
+}
+
+// ======================
+// TULIPANES
+// ======================
+
+const canvas =
+document.getElementById("tulipanes");
+
+const ctx =
+canvas.getContext("2d");
+
+canvas.width =
+window.innerWidth;
+
+canvas.height =
+window.innerHeight;
+
+let tulipanes = [];
+
+// ======================
+// CREAR TULIPANES
+// ======================
+
+function crearTulipanes(){
+
+    for(let i = 0; i < 3; i++){
+
+        tulipanes.push({
+
+            x:
+            Math.random() *
+            canvas.width,
+
+            y:
+            canvas.height + 40,
+
+            crecimiento:0,
+
+            max:
+            120 +
+            Math.random()*40,
+
+            velocidad:
+            0.08 +
+            Math.random()*0.03
+        });
+    }
+}
+
+// aparecen 3 cada vez
+
+crearTulipanes();
+
+setInterval(()=>{
+
+    crearTulipanes();
+
+},12000);
+
+// ======================
+// DIBUJAR TULIPÁN
+// ======================
+
+function dibujarTulipan(x,y,t){
+
+    // Tallo
+
+    ctx.strokeStyle="#1b8a3f";
+    ctx.lineWidth=4;
+
+    ctx.beginPath();
+
+    ctx.moveTo(x,y);
+
+    ctx.lineTo(x,y-t);
+
+    ctx.stroke();
+
+    // Hoja izquierda
+
+    ctx.fillStyle="#2fbf4a";
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        x-10,
+        y-(t/2),
+        8,
+        24,
+        -0.7,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fill();
+
+    // Hoja derecha
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        x+10,
+        y-(t/2),
+        8,
+        24,
+        0.7,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fill();
+
+    let fy = y - t;
+
+    // Resplandor
+
+    ctx.beginPath();
+
+    ctx.fillStyle =
+    "rgba(255,255,120,.15)";
+
+    ctx.arc(
+        x,
+        fy,
+        30,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fill();
+
+    // Flor amarilla
+
+    ctx.fillStyle="#FFD700";
+
+    // pétalo izquierdo
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        x-10,
+        fy,
+        10,
+        18,
+        -0.4,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fill();
+
+    // pétalo centro
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        x,
+        fy-6,
+        12,
+        24,
+        0,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fill();
+
+    // pétalo derecho
+
+    ctx.beginPath();
+
+    ctx.ellipse(
+        x+10,
+        fy,
+        10,
+        18,
+        0.4,
+        0,
+        Math.PI*2
+    );
+
+    ctx.fill();
+}
+
+// ======================
+// ANIMACIÓN
+// ======================
+
+function animar(){
+
+    ctx.clearRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    tulipanes.forEach(t=>{
+
+        if(
+            t.crecimiento <
+            t.max
+        ){
+
+            t.crecimiento +=
+            t.velocidad;
+        }
+
+        dibujarTulipan(
+
+            t.x,
+
+            t.y,
+
+            t.crecimiento
+        );
+    });
+
+    requestAnimationFrame(
+        animar
+    );
+}
+
+animar();
+
+// ======================
+// RESPONSIVE
+// ======================
+
+window.addEventListener(
+    "resize",
+    ()=>{
+
+        canvas.width =
+        window.innerWidth;
+
+        canvas.height =
+        window.innerHeight;
+    }
+);
+</script>
+
+</body>
+</html>
